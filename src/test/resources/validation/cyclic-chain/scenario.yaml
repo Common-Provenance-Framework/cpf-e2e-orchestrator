@@ -1,0 +1,26 @@
+metadata:
+  name: cyclic-chain
+provenanceControllers:
+  - id: org
+actors:
+  - id: signer
+    controller: org
+ingestion:
+  mode: generator
+  components:
+    - id: first
+      controller: org
+      signedBy: signer
+      finalization:
+        origin: link
+        bundleName: firstBundle
+        precursors:
+          - second
+    - id: second
+      controller: org
+      signedBy: signer
+      finalization:
+        origin: link
+        bundleName: secondBundle
+        precursors:
+          - first

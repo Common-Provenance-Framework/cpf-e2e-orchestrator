@@ -1,0 +1,29 @@
+metadata:
+  name: supplied-credentials
+  description: >-
+    One controller signs with a supplied identity: a client certificate, its key and a one-certificate
+    chain, read from the files next to this descriptor. Each file holds a short marker instead of real
+    PEM, so a test can tell which file's content was sent where.
+
+provenanceControllers:
+  - id: suppliedorg
+
+actors:
+  - id: suppliedactor
+    controller: suppliedorg
+    credentials:
+      mode: supplied
+      certificate: pki/client.pem
+      key: pki/client.key
+      chain:
+        - pki/intermediate.pem
+
+ingestion:
+  mode: generator
+  components:
+    - id: supplied-head
+      controller: suppliedorg
+      signedBy: suppliedactor
+      finalization:
+        origin: chainHead
+        bundleName: suppliedhead

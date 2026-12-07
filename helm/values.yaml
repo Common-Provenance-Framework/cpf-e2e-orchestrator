@@ -1,0 +1,81 @@
+replicaCount: 1
+
+strategy:
+  type: Recreate
+
+image:
+  repository: cerit.io/commonprovenanceframework/cpf-e2e-orchestrator
+  tag: latest
+  digest: ""
+  pullPolicy: Always
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext: {}
+securityContext: {}
+
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+springProfilesActive: ""
+
+config:
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/e2edb
+  ORG_SIM_URL: http://org-sim-service:8090
+
+existingSecret:
+  name: e2e-orchestrator-db
+  keys:
+    SPRING_DATASOURCE_USERNAME: username
+    SPRING_DATASOURCE_PASSWORD: password
+
+extraEnv: []
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []
+  tls: []
+
+livenessProbe:
+  httpGet:
+    path: /actuator/health/liveness
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 6
+readinessProbe:
+  httpGet:
+    path: /actuator/health/readiness
+    port: http
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  failureThreshold: 6
+startupProbe: {}

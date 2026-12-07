@@ -1,0 +1,11 @@
+package org.commonprovenanceframework.e2e.store.model;
+
+public enum ConnectorAttribute {
+    REFERENCED_BUNDLE_ID,
+    REFERENCED_META_BUNDLE_ID,
+    REFERENCED_BUNDLE_SPEC_VERSION,
+    REFERENCED_META_BUNDLE_SPEC_VERSION,
+    REFERENCED_BUNDLE_HASH_VALUE,
+    HASH_ALGORITHM,
+    PROVENANCE_SERVICE_URI
+}

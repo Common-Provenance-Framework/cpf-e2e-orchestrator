@@ -1,0 +1,16 @@
+apiVersion: v2
+name: cpf-e2e-orchestrator
+description: Helm chart for the CPF E2E Orchestrator of the Common Provenance Framework.
+type: application
+version: 0.1.0
+appVersion: "0.0.1"
+keywords:
+  - cpf
+  - provenance
+  - e2e
+  - orchestrator
+home: https://github.com/Common-Provenance-Framework/cpf-e2e-orchestrator
+sources:
+  - https://github.com/Common-Provenance-Framework/cpf-e2e-orchestrator
+maintainers:
+  - name: Common Provenance Framework

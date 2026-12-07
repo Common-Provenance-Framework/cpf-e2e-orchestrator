@@ -1,0 +1,33 @@
+metadata:
+  name: single-link
+  description: >-
+    The smallest chain with a link. One controller finalizes a chain head, the precursor, and a
+    successor finalized from it, so a test about one link needs nothing else.
+
+provenanceControllers:
+  - id: link-org
+
+actors:
+  - id: link-signer
+    controller: link-org
+    credentials:
+      mode: issued
+
+ingestion:
+  mode: generator
+  components:
+    - id: precursor
+      controller: link-org
+      signedBy: link-signer
+      finalization:
+        origin: chainHead
+        bundleName: precursorBundle
+
+    - id: successor
+      controller: link-org
+      signedBy: link-signer
+      finalization:
+        origin: link
+        bundleName: successorBundle
+        precursors:
+          - precursor

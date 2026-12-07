@@ -1,0 +1,21 @@
+metadata:
+  name: valid-expectation
+provenanceControllers:
+  - id: org
+actors:
+  - id: signer
+    controller: org
+ingestion:
+  mode: generator
+  components:
+    - id: head
+      controller: org
+      signedBy: signer
+      finalization:
+        origin: chainHead
+        bundleName: headBundle
+expectations:
+  - type: storage.componentAvailable
+    name: available
+    arguments:
+      component: head

@@ -1,0 +1,18 @@
+metadata:
+  name: unknown-assertion-profile
+provenanceControllers:
+  - id: org
+actors:
+  - id: signer
+    controller: org
+ingestion:
+  mode: generator
+  components:
+    - id: head
+      controller: org
+      signedBy: signer
+      finalization:
+        origin: chainHead
+        bundleName: headBundle
+assertionProfiles:
+  - strict-chian

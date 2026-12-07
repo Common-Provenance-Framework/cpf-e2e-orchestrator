@@ -1,0 +1,16 @@
+metadata:
+  name: unknown-controller
+provenanceControllers:
+  - id: org
+actors:
+  - id: signer
+    controller: org
+ingestion:
+  mode: generator
+  components:
+    - id: head
+      controller: ghost-org
+      signedBy: signer
+      finalization:
+        origin: chainHead
+        bundleName: headBundle

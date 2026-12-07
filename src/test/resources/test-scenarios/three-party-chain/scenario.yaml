@@ -1,0 +1,101 @@
+metadata:
+  name: three-party-chain
+  description: >-
+    Three controllers, declared in the order hospital, laboratory, research group, pass two samples
+    along one chain. The hospital acquires both samples, each documenting one patient. The laboratory
+    processes them, documenting a staining protocol and a scanning device for the first sample and
+    nothing for the second. The research group joins both processed samples into a dataset documenting
+    two annotations and trains a model from it. The chain thus holds two heads, a component with two
+    kinds of described object, one with two of a kind, a link with none, a join and a final link.
+
+provenanceControllers:
+  - id: hospital-org
+  - id: pathology-lab-org
+  - id: ai-research-org
+
+actors:
+  - id: hospital-self
+    controller: hospital-org
+    credentials:
+      mode: issued
+  - id: lab-self
+    controller: pathology-lab-org
+    credentials:
+      mode: issued
+  - id: ai-self
+    controller: ai-research-org
+    credentials:
+      mode: issued
+
+ingestion:
+  mode: generator
+  components:
+    - id: sample-acquisition-1
+      controller: hospital-org
+      signedBy: hospital-self
+      finalization:
+        origin: chainHead
+        bundleName: sampleAcquisitionOne
+      describedObjects:
+        - mode: generated
+          type: Patient
+          count: 1
+
+    - id: sample-acquisition-2
+      controller: hospital-org
+      signedBy: hospital-self
+      finalization:
+        origin: chainHead
+        bundleName: sampleAcquisitionTwo
+      describedObjects:
+        - mode: generated
+          type: Patient
+          count: 1
+
+    - id: sample-processing-1
+      controller: pathology-lab-org
+      signedBy: lab-self
+      finalization:
+        origin: link
+        precursors:
+          - sample-acquisition-1
+        bundleName: sampleProcessingOne
+      describedObjects:
+        - mode: generated
+          type: StainingProtocol
+          count: 1
+        - mode: generated
+          type: ScanningDevice
+          count: 1
+
+    - id: sample-processing-2
+      controller: pathology-lab-org
+      signedBy: lab-self
+      finalization:
+        origin: link
+        precursors:
+          - sample-acquisition-2
+        bundleName: sampleProcessingTwo
+
+    - id: preprocessing-training
+      controller: ai-research-org
+      signedBy: ai-self
+      finalization:
+        origin: link
+        precursors:
+          - sample-processing-1
+          - sample-processing-2
+        bundleName: preprocessingTrainingDataset
+      describedObjects:
+        - mode: generated
+          type: Annotation
+          count: 2
+
+    - id: ai-training
+      controller: ai-research-org
+      signedBy: ai-self
+      finalization:
+        origin: link
+        precursors:
+          - preprocessing-training
+        bundleName: aiModelTraining

@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: cpf-e2e-orchestrator
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 10000
+            readTimeout: 180000
+
+clients:
+  org-sim:
+    base-url: ${ORG_SIM_URL:http://org-sim-service:8090}
+
+e2e:
+  scenarios:
+    root: ${SCENARIOS_ROOT:classpath*:scenarios/}
+    descriptor-name: ${SCENARIOS_DESCRIPTOR:scenario.yaml}
+  run:
+    poll-interval: ${SUITE_POLL_INTERVAL:PT5S}
+  evidence:
+    retention-window: ${EVIDENCE_RETENTION_WINDOW:PT5S}
+    clock-tolerance: ${EVIDENCE_CLOCK_TOLERANCE:PT2S}
+  organizations:
+    - id: org-a
+      store-url: ${ORG_A_STORE_URL:http://cpf-store.cpf-org-a.svc.cluster.local:8080}
+      trusted-party-url: ${ORG_A_TRUSTED_PARTY_URL:http://nro-service.cpf-org-a.svc.cluster.local:8020}
+      trusted-party-certificates: ${TRUSTED_PARTY_CERTIFICATES:}
+    - id: org-b
+      store-url: ${ORG_B_STORE_URL:http://cpf-store.cpf-org-b.svc.cluster.local:8080}
+      trusted-party-url: ${ORG_B_TRUSTED_PARTY_URL:http://nro-service.cpf-org-b.svc.cluster.local:8020}
+      trusted-party-certificates: ${TRUSTED_PARTY_CERTIFICATES:}
+    - id: org-c
+      store-url: ${ORG_C_STORE_URL:http://cpf-store.cpf-org-c.svc.cluster.local:8080}
+      trusted-party-url: ${ORG_C_TRUSTED_PARTY_URL:http://nro-service.cpf-org-c.svc.cluster.local:8020}
+      trusted-party-certificates: ${TRUSTED_PARTY_CERTIFICATES:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

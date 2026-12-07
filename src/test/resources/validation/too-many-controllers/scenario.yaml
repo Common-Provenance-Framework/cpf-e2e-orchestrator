@@ -1,0 +1,15 @@
+metadata:
+  name: too-many-controllers
+provenanceControllers:
+  - id: first-org
+  - id: second-org
+  - id: third-org
+  - id: fourth-org
+ingestion:
+  mode: generator
+  components:
+    - id: head
+      controller: first-org
+      finalization:
+        origin: chainHead
+        bundleName: headBundle

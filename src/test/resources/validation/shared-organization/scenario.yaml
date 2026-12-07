@@ -1,0 +1,17 @@
+metadata:
+  name: shared-organization
+provenanceControllers:
+  - id: hospital-org
+    organization: org-x
+  - id: pathology-lab-org
+    organization: org-x
+  - id: ai-research-org
+    organization: org-y
+ingestion:
+  mode: generator
+  components:
+    - id: head
+      controller: hospital-org
+      finalization:
+        origin: chainHead
+        bundleName: headBundle

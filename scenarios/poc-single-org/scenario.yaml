@@ -1,0 +1,37 @@
+metadata:
+  name: poc-single-org
+  description: >-
+    One organization registers, issues one signed chain-head bundle to CPF Storage,
+    and that component must be retrievable.
+  labels:
+    suite: poc
+    env: qa
+
+provenanceControllers:
+  - id: pocorg
+
+actors:
+  - id: pocactor
+    controller: pocorg
+    credentials:
+      mode: issued
+
+ingestion:
+  mode: generator
+  components:
+    - id: poc-head
+      controller: pocorg
+      signedBy: pocactor
+      finalization:
+        origin: chainHead
+        bundleName: pocbundle
+        forwardConnectors: 1
+
+assertionProfiles: []
+
+expectations:
+  - type: storage.componentAvailable
+    name: poc-head
+    description: The store serves the single chain-head component this scenario finalized.
+    arguments:
+      component: poc-head

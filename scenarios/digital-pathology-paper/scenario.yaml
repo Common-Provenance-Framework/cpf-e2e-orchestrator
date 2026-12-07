@@ -1,0 +1,193 @@
+metadata:
+  name: digital-pathology-paper
+  description: >-
+    The digital pathology provenance chain used to evaluate the Common Provenance Framework.
+    A hospital acquires tissue samples, a pathology laboratory processes them and generates whole
+    slide images, and an AI research group aggregates those images into a training and a validation
+    dataset, trains a model and evaluates it. Four samples are followed end to end so that both
+    datasets draw on more than one sample and more than one facility.
+  labels:
+    suite: conformance
+    env: qa
+    source: cpf-evaluation-chain
+
+provenanceControllers:
+  - id: hospital-org
+  - id: pathology-lab-org
+  - id: ai-research-org
+
+actors:
+  - id: hospital-self
+    controller: hospital-org
+    credentials:
+      mode: issued
+  - id: lab-self
+    controller: pathology-lab-org
+    credentials:
+      mode: issued
+  - id: ai-self
+    controller: ai-research-org
+    credentials:
+      mode: issued
+
+ingestion:
+  mode: generator
+  components:
+    - id: sample-acquisition-1
+      controller: hospital-org
+      signedBy: hospital-self
+      finalization:
+        origin: chainHead
+        bundleName: sampleAcquisitionOne
+      describedObjects:
+        - mode: generated
+          type: Patient
+          count: 1
+
+    - id: sample-acquisition-2
+      controller: hospital-org
+      signedBy: hospital-self
+      finalization:
+        origin: chainHead
+        bundleName: sampleAcquisitionTwo
+      describedObjects:
+        - mode: generated
+          type: Patient
+          count: 1
+
+    - id: sample-acquisition-3
+      controller: hospital-org
+      signedBy: hospital-self
+      finalization:
+        origin: chainHead
+        bundleName: sampleAcquisitionThree
+      describedObjects:
+        - mode: generated
+          type: Patient
+          count: 1
+
+    - id: sample-acquisition-4
+      controller: hospital-org
+      signedBy: hospital-self
+      finalization:
+        origin: chainHead
+        bundleName: sampleAcquisitionFour
+      describedObjects:
+        - mode: generated
+          type: Patient
+          count: 1
+
+    - id: sample-processing-1
+      controller: pathology-lab-org
+      signedBy: lab-self
+      finalization:
+        origin: link
+        precursors:
+          - sample-acquisition-1
+        bundleName: sampleProcessingOne
+      describedObjects:
+        - mode: generated
+          type: StainingProtocol
+          count: 1
+        - mode: generated
+          type: ScanningDevice
+          count: 1
+
+    - id: sample-processing-2
+      controller: pathology-lab-org
+      signedBy: lab-self
+      finalization:
+        origin: link
+        precursors:
+          - sample-acquisition-2
+        bundleName: sampleProcessingTwo
+      describedObjects:
+        - mode: generated
+          type: StainingProtocol
+          count: 1
+        - mode: generated
+          type: ScanningDevice
+          count: 1
+
+    - id: sample-processing-3
+      controller: pathology-lab-org
+      signedBy: lab-self
+      finalization:
+        origin: link
+        precursors:
+          - sample-acquisition-3
+        bundleName: sampleProcessingThree
+      describedObjects:
+        - mode: generated
+          type: StainingProtocol
+          count: 1
+        - mode: generated
+          type: ScanningDevice
+          count: 1
+
+    - id: sample-processing-4
+      controller: pathology-lab-org
+      signedBy: lab-self
+      finalization:
+        origin: link
+        precursors:
+          - sample-acquisition-4
+        bundleName: sampleProcessingFour
+      describedObjects:
+        - mode: generated
+          type: StainingProtocol
+          count: 1
+        - mode: generated
+          type: ScanningDevice
+          count: 1
+
+    - id: preprocessing-training
+      controller: ai-research-org
+      signedBy: ai-self
+      finalization:
+        origin: link
+        precursors:
+          - sample-processing-1
+          - sample-processing-2
+        bundleName: preprocessingTrainingDataset
+      describedObjects:
+        - mode: generated
+          type: Annotation
+          count: 2
+
+    - id: preprocessing-validation
+      controller: ai-research-org
+      signedBy: ai-self
+      finalization:
+        origin: link
+        precursors:
+          - sample-processing-3
+          - sample-processing-4
+        bundleName: preprocessingValidationDataset
+      describedObjects:
+        - mode: generated
+          type: Annotation
+          count: 2
+
+    - id: ai-training
+      controller: ai-research-org
+      signedBy: ai-self
+      finalization:
+        origin: link
+        precursors:
+          - preprocessing-training
+        bundleName: aiModelTraining
+
+    - id: ai-evaluation
+      controller: ai-research-org
+      signedBy: ai-self
+      finalization:
+        origin: link
+        precursors:
+          - preprocessing-validation
+          - ai-training
+        bundleName: aiModelEvaluation
+
+assertionProfiles:
+  - strict-chain
+  - nro-required

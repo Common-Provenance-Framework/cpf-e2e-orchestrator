@@ -1,0 +1,25 @@
+metadata:
+  name: single-head
+  description: >-
+    The smallest ingestible scenario. One controller finalizes one chain head, signed by an identity
+    the trusted party issues, so a test about one component, its controller or its versions needs
+    nothing else.
+
+provenanceControllers:
+  - id: solo-org
+
+actors:
+  - id: solo-signer
+    controller: solo-org
+    credentials:
+      mode: issued
+
+ingestion:
+  mode: generator
+  components:
+    - id: solo-head
+      controller: solo-org
+      signedBy: solo-signer
+      finalization:
+        origin: chainHead
+        bundleName: solobundle

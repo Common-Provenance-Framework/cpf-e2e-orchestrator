@@ -1,0 +1,53 @@
+metadata:
+  name: file-credentials
+  description: >-
+    Two organizations sign with different kinds of certificate. One has its client certificate
+    issued by org-sim, the other presents an existing client certificate, its private key and
+    its intermediates, read from files in this scenario directory. The supplied intermediates
+    are not org-sim's, so the two organizations chain to the trusted certificate authority
+    through different intermediates and share no certificate. The second links to the first, so
+    both identities sign, and every component's origin must be non-repudiable.
+  labels:
+    suite: poc
+    env: qa
+
+provenanceControllers:
+  - id: issuedorg
+  - id: suppliedorg
+
+actors:
+  - id: issuedactor
+    controller: issuedorg
+    credentials:
+      mode: issued
+  - id: suppliedactor
+    controller: suppliedorg
+    credentials:
+      mode: supplied
+      certificate: pki/supplied.pem
+      key: pki/supplied.key
+      chain:
+        - pki/supplied-int2.pem
+        - pki/supplied-int1.pem
+
+ingestion:
+  mode: generator
+  components:
+    - id: issued-head
+      controller: issuedorg
+      signedBy: issuedactor
+      finalization:
+        origin: chainHead
+        bundleName: issuedhead
+
+    - id: supplied-next
+      controller: suppliedorg
+      signedBy: suppliedactor
+      finalization:
+        origin: link
+        precursors:
+          - issued-head
+        bundleName: suppliednext
+
+assertionProfiles:
+  - nro-required
