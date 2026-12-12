@@ -5,6 +5,9 @@ import org.commonprovenanceframework.e2e.run.model.SuiteRunState;
 import org.commonprovenanceframework.e2e.run.SuiteRunStore;
 import org.commonprovenanceframework.e2e.run.repository.entity.SuiteRunEntity;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +45,13 @@ public class JpaSuiteRunStore implements SuiteRunStore {
     @Transactional(readOnly = true)
     public Optional<SuiteRun> findById(UUID id) {
         return runs.findById(id).map(SuiteRunEntity::toSuiteRun);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<SuiteRun> findLatest(int page, int size) {
+        return runs.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "triggeredAt")))
+                .map(SuiteRunEntity::toSuiteRun);
     }
 
     @Override

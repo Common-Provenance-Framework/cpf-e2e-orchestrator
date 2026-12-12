@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.commonprovenanceframework.e2e.run.model.SuiteRun;
 import org.commonprovenanceframework.e2e.run.model.SuiteRunState;
+import org.springframework.data.domain.Page;
 
 /**
  * Saves suite runs, so that a trigger, its run and its report survive a restart.
@@ -38,6 +39,8 @@ public interface SuiteRunStore {
      * @return the run, empty when the identifier is unknown
      */
     Optional<SuiteRun> findById(UUID id);
+
+    Page<SuiteRun> findLatest(int page, int size);
 
     /**
      * Marks a run as running.

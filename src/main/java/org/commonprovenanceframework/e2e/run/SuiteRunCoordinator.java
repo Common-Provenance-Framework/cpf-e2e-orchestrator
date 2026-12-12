@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.data.domain.Page;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -63,6 +64,10 @@ public class SuiteRunCoordinator {
 
     public Optional<SuiteRun> status(UUID runId) {
         return store.findById(runId);
+    }
+
+    public Page<SuiteRun> runs(int page, int size) {
+        return store.findLatest(page, size);
     }
 
     @Scheduled(fixedDelayString = "${e2e.run.poll-interval:PT5S}")

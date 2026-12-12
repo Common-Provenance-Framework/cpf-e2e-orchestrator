@@ -1,6 +1,7 @@
 package org.commonprovenanceframework.e2e.run;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.commonprovenanceframework.e2e.run.model.SuiteRun;
 import org.commonprovenanceframework.e2e.run.model.SuiteRunState;
@@ -46,6 +48,17 @@ public class SuiteRunEndpoint {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
+    @GetMapping(path = "/runs", produces = MediaType.APPLICATION_JSON_VALUE)
+    public RunPage runs(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        Page<RunSummary> runs = coordinator.runs(page, size)
+                .map(run -> new RunSummary(run.id(), run.state(), run.triggeredAt(), run.startedAt(), run.finishedAt()));
+        return new RunPage(runs.getContent(), runs.getNumber(), runs.getSize(), runs.getTotalElements(),
+                runs.getTotalPages());
+    }
+
     private RunStatus statusOf(SuiteRun run, boolean fullReport) {
         return new RunStatus(
                 run.id(),
@@ -71,6 +84,12 @@ public class SuiteRunEndpoint {
     }
 
     public record RunAccepted(UUID runId, SuiteRunState state, Instant triggeredAt) {
+    }
+
+    public record RunSummary(UUID runId, SuiteRunState state, Instant triggeredAt, Instant startedAt, Instant finishedAt) {
+    }
+
+    public record RunPage(List<RunSummary> runs, int page, int size, long totalElements, int totalPages) {
     }
 
     public record RunStatus(
