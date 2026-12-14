@@ -15,11 +15,11 @@
 
 	<properties>
 		<java.version>25</java.version>
-		<openprovenance.version>2.2.4</openprovenance.version>
+		<openprovenance.version>2.5.0</openprovenance.version>
 		<common.provenance.management.version>3.0.0</common.provenance.management.version>
 
 		<spring-cloud.version>2026.0.0</spring-cloud.version>
-		<nimbus-jose-jwt.version>10.11</nimbus-jose-jwt.version>
+		<nimbus-jose-jwt.version>10.11.1</nimbus-jose-jwt.version>
 	</properties>
 
 	<dependencies>
